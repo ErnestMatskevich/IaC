@@ -1,0 +1,37 @@
+---
+- name: Update apt and install Python and pip
+  apt:
+    update_cache: yes
+    name:
+      - python3
+      - python3-pip
+    state: present
+
+- name: Make dir for app
+  file:
+    path: /home/ubuntu/timezone-server
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Copy app's files
+  copy:
+    src: /timezone-server/
+    dest: /home/ubuntu/timezone-server/
+    owner: ubuntu
+    group: ubuntu
+    mode: '0755'
+
+- name: Install dependencies for Python
+  pip:
+    requirements: /home/ubuntu/timezone-server/requirements.txt
+    executable: pip3
+
+- name: Run timezone-server
+  command: python3 /home/ubuntu/timezone-server/app.py
+  args:
+    chdir: /home/ubuntu/timezone-server
+  async: 0
+  poll: 0
+  become: yes
